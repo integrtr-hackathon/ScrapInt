@@ -1,93 +1,53 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import api from '../../api';
 
 export default function RoleManagement() {
-  const [roles, setRoles] = useState([]);
-  const [editing, setEditing] = useState(null);
-  const [newRole, setNewRole] = useState({ roleName: '', description: '' });
+  const [groups, setGroups] = useState([]);
 
   useEffect(() => {
-    fetchRoles();
+    fetchGroups();
   }, []);
 
-  const fetchRoles = async () => {
+  const fetchGroups = async () => {
     try {
-      const { data } = await api.get('/roles');
-      setRoles(data);
+      const { data } = await api.get('/groups');
+      setGroups(data);
     } catch (error) {
-      console.error('Failed to fetch roles:', error);
-    }
-  };
-
-  const handleCreate = async () => {
-    try {
-      await api.post('/roles', newRole);
-      setNewRole({ roleName: '', description: '' });
-      fetchRoles();
-    } catch (error) {
-      alert('Failed to create role');
-    }
-  };
-
-  const handleDelete = async (id) => {
-    if (!confirm('Delete this role?')) return;
-    try {
-      await api.delete(`/roles/${id}`);
-      fetchRoles();
-    } catch (error) {
-      alert('Failed to delete role');
+      console.error('Failed to fetch groups:', error);
     }
   };
 
   return (
-    <div className="container">
-      <h1>Permission Roles</h1>
-
-      <div className="card">
-        <h3>Create New Role</h3>
-        <div style={{ display: 'grid', gap: '10px', marginTop: '15px' }}>
-          <input
-            type="text"
-            placeholder="Role Name"
-            value={newRole.roleName}
-            onChange={(e) => setNewRole({ ...newRole, roleName: e.target.value })}
-          />
-          <textarea
-            placeholder="Description"
-            value={newRole.description}
-            onChange={(e) => setNewRole({ ...newRole, description: e.target.value })}
-            rows="3"
-          />
-          <button onClick={handleCreate} className="primary">Create Role</button>
-        </div>
+    <div style={{ padding: '30px', background: '#fff', minHeight: 'calc(100vh - 70px)' }}>
+      <div style={{ marginBottom: '20px' }}>
+        <Link to="/admin" style={{ color: '#666', fontSize: '14px' }}>← Back to Admin Centre</Link>
       </div>
+      
+      <h2 style={{ marginBottom: '30px' }}>Manage permission role</h2>
 
-      <table>
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Role Name</th>
-            <th>Description</th>
-            <th>Assigned Groups</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {roles.map(role => (
-            <tr key={role.id}>
-              <td>{role.id}</td>
-              <td>{role.roleName}</td>
-              <td>{role.description}</td>
-              <td>{role.assignedGroups?.length || 0}</td>
-              <td>
-                <button onClick={() => handleDelete(role.id)} className="danger" style={{ fontSize: '12px' }}>
-                  Delete
-                </button>
-              </td>
+      <div style={{ background: '#f5f5f5', padding: '20px', borderRadius: '8px' }}>
+        <table style={{ width: '100%', background: 'white' }}>
+          <thead>
+            <tr style={{ borderBottom: '2px solid #ddd' }}>
+              <th style={{ padding: '15px', textAlign: 'left', background: 'transparent' }}>Group Name</th>
+              <th style={{ padding: '15px', textAlign: 'left', background: 'transparent' }}>Type</th>
+              <th style={{ padding: '15px', textAlign: 'left', background: 'transparent' }}>Members</th>
+              <th style={{ padding: '15px', textAlign: 'left', background: 'transparent' }}>Last Modified</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {groups.map(group => (
+              <tr key={group.id} style={{ borderBottom: '1px solid #eee' }}>
+                <td style={{ padding: '15px' }}>{group.groupName}</td>
+                <td style={{ padding: '15px' }}>{group.type}</td>
+                <td style={{ padding: '15px' }}>{group.activeMembershipCount}</td>
+                <td style={{ padding: '15px' }}>{new Date(group.lastModified).toLocaleDateString()}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
